@@ -497,6 +497,11 @@ export function DroneCanvas(props: SimBridgeProps) {
           resetSimulation(cur.missionId);
           droneRig.root.position.set(droneState.position.x, droneState.position.y, droneState.position.z);
           droneRig.root.rotation.set(0, droneState.yaw, 0);
+          droneRig.contactShadow.position.set(
+            droneState.position.x,
+            surfaceHeightAt(droneState.position.x, droneState.position.z, droneState.position.y) + 0.0028,
+            droneState.position.z
+          );
           if (cur.phase === 'playing') {
             camera.position.set(droneState.position.x, droneState.position.y + 1.65, droneState.position.z + 4.4);
             camera.lookAt(droneState.position.x, droneState.position.y + 0.45, droneState.position.z - 4.2);
@@ -623,7 +628,7 @@ export function DroneCanvas(props: SimBridgeProps) {
           cur.showcaseDrone ? tourAngle * 0.55 : tourAngle * 0.4,
           cur.showcaseDrone ? 0.025 * Math.cos(elapsed) : 0.04 * Math.cos(elapsed)
         );
-        droneRig.contactShadow.position.set(0, surfaceHeightAt(0, 0, 1) + 0.02, 0);
+        droneRig.contactShadow.position.set(0, surfaceHeightAt(0, 0, 1) + 0.0028, 0);
         droneRig.contactShadow.scale.setScalar(0.65);
 
         propAngle += dt * (cur.showcaseDrone ? 18 : 42);
@@ -835,10 +840,10 @@ export function DroneCanvas(props: SimBridgeProps) {
           activeRig.propBlurDiscs[idx].visible = showBlur && p.visible;
         });
 
-        // Contact shadow tracking ground below drone
+        // Contact shadow tracking ground below drone (kept just below skids at floorY + 0.0028)
         const floorY = surfaceHeightAt(droneState.position.x, droneState.position.z, droneState.position.y);
         const agl = Math.max(0, droneState.position.y - floorY);
-        droneRig.contactShadow.position.set(droneState.position.x, floorY + 0.025, droneState.position.z);
+        droneRig.contactShadow.position.set(droneState.position.x, floorY + 0.0028, droneState.position.z);
         const shadowScale = Math.max(0.35, 1.15 - agl * 0.06);
         droneRig.contactShadow.scale.setScalar(shadowScale);
         (droneRig.contactShadow.material as THREE.MeshBasicMaterial).opacity = Math.max(0.08, 0.72 - agl * 0.055);
@@ -996,8 +1001,14 @@ export function DroneCanvas(props: SimBridgeProps) {
           if (cur.phase === 'title') {
             world.hoverZoneMesh.visible = false;
             droneRig.root.position.set(0, 3.2, 0);
+            droneRig.contactShadow.position.set(0, surfaceHeightAt(0, 0, 1) + 0.0028, 0);
           } else {
             droneRig.root.position.set(droneState.position.x, droneState.position.y, droneState.position.z);
+            droneRig.contactShadow.position.set(
+              droneState.position.x,
+              surfaceHeightAt(droneState.position.x, droneState.position.z, droneState.position.y) + 0.0028,
+              droneState.position.z
+            );
           }
           if (!isSoftwareGl) {
             renderer.compile(scene, camera);

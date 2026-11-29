@@ -288,9 +288,9 @@ export function createFpvFreestyleDroneMesh(
     })
   );
 
-  // Low-slung freestyle chassis seated inside root so authentic thin foam motor pads sit flush at y = -0.22
+  // Freestyle chassis elevated cleanly on belly skids & motor foam pads sitting flush at y = -0.216
   const frameGroup = new THREE.Group();
-  frameGroup.position.set(0, -0.178, 0);
+  frameGroup.position.set(0, -0.162, 0);
 
   // 1. Stacked Carbon Plates (Bottom plate, middle stack electronics, top deck plate)
   const bottomPlate = new THREE.Mesh(
@@ -301,11 +301,12 @@ export function createFpvFreestyleDroneMesh(
   bottomPlate.castShadow = true;
   frameGroup.add(bottomPlate);
 
-  // Low-profile belly TPU skid strips reaching ground level (-0.178 - 0.035 = -0.213)
-  const bellySkidGeo = trackGeo(new THREE.BoxGeometry(0.088, 0.014, 0.032));
+  // Belly TPU landing skids connecting bottom plate (-0.191) down to ground contact (-0.216)
+  const bellySkidGeo = trackGeo(new THREE.BoxGeometry(0.088, 0.026, 0.032));
   for (const bz of [-0.11, 0.11]) {
     const skid = new THREE.Mesh(bellySkidGeo, matteBlackMat);
-    skid.position.set(0, -0.035, bz);
+    skid.position.set(0, -0.041, bz);
+    skid.castShadow = true;
     frameGroup.add(skid);
   }
 
@@ -511,32 +512,32 @@ export function createFpvFreestyleDroneMesh(
 
   // FPV camera anchor mounted cleanly ahead of front camera lens
   const fpvMount = new THREE.Object3D();
-  fpvMount.position.set(0, -0.128, -0.25);
+  fpvMount.position.set(0, -0.112, -0.25);
   root.add(fpvMount);
 
   // 6. Carbon X-Arms, Heat-Shrunk Arm ESCs + Motor Wires, Candy Red Motor Bells & Cyan 3-Blade Props
   const armSpecs = [
     {
-      rootPos: new THREE.Vector3(-0.045, -0.198, -0.105),
-      motorPos: new THREE.Vector3(-0.335, -0.191, -0.295),
+      rootPos: new THREE.Vector3(-0.045, -0.182, -0.105),
+      motorPos: new THREE.Vector3(-0.335, -0.175, -0.295),
       isFront: true,
       spinDir: 1,
     },
     {
-      rootPos: new THREE.Vector3(0.045, -0.198, -0.105),
-      motorPos: new THREE.Vector3(0.335, -0.191, -0.295),
+      rootPos: new THREE.Vector3(0.045, -0.182, -0.105),
+      motorPos: new THREE.Vector3(0.335, -0.175, -0.295),
       isFront: true,
       spinDir: -1,
     },
     {
-      rootPos: new THREE.Vector3(-0.045, -0.198, 0.105),
-      motorPos: new THREE.Vector3(-0.335, -0.191, 0.295),
+      rootPos: new THREE.Vector3(-0.045, -0.182, 0.105),
+      motorPos: new THREE.Vector3(-0.335, -0.175, 0.295),
       isFront: false,
       spinDir: -1,
     },
     {
-      rootPos: new THREE.Vector3(0.045, -0.198, 0.105),
-      motorPos: new THREE.Vector3(0.335, -0.191, 0.295),
+      rootPos: new THREE.Vector3(0.045, -0.182, 0.105),
+      motorPos: new THREE.Vector3(0.335, -0.175, 0.295),
       isFront: false,
       spinDir: 1,
     },
@@ -554,7 +555,7 @@ export function createFpvFreestyleDroneMesh(
   const bellTrimGeo = trackGeo(new THREE.CylinderGeometry(0.026, 0.031, 0.005, 18));
   const locknutGeo = trackGeo(new THREE.CylinderGeometry(0.009, 0.013, 0.013, 12));
   const hubGeo = trackGeo(new THREE.CylinderGeometry(0.018, 0.018, 0.011, 14));
-  const foamPadGeo = trackGeo(new THREE.CylinderGeometry(0.022, 0.024, 0.016, 14));
+  const foamPadGeo = trackGeo(new THREE.CylinderGeometry(0.022, 0.025, 0.036, 14));
   const escPodGeo = trackGeo(new THREE.BoxGeometry(0.046, 0.014, 0.078));
   const wireStrutGeo = trackGeo(new THREE.BoxGeometry(0.005, 0.005, 0.145));
   const blurGeo = trackGeo(new THREE.CircleGeometry(0.175, 24));
@@ -590,9 +591,9 @@ export function createFpvFreestyleDroneMesh(
 
     root.add(armGroup);
 
-    // Authentic thin foam motor landing pad reaching y = -0.214 (flush at DRONE_SKID_HEIGHT = 0.22)
+    // Foam motor landing foot reaching from underside of arm (-0.180) down to ground contact (-0.216)
     const foamPad = new THREE.Mesh(foamPadGeo, matteBlackMat);
-    foamPad.position.set(spec.motorPos.x, -0.207, spec.motorPos.z);
+    foamPad.position.set(spec.motorPos.x, -0.198, spec.motorPos.z);
     foamPad.castShadow = true;
     root.add(foamPad);
 
@@ -645,14 +646,14 @@ export function createFpvFreestyleDroneMesh(
     root.add(blurDisc);
     propBlurDiscs.push(blurDisc);
 
-    // Subtle under-arm orientation LEDs (cyan front, red rear)
+    // Subtle under-arm orientation LEDs (cyan front, red rear) kept cleanly above the landing feet
     const led = new THREE.Mesh(
-      trackGeo(new THREE.SphereGeometry(0.011, 10, 10)),
+      trackGeo(new THREE.SphereGeometry(0.01, 10, 10)),
       spec.isFront ? frontLedMat : rearLedMat
     );
     led.position.set(
       spec.motorPos.x,
-      spec.motorPos.y - 0.016,
+      spec.motorPos.y - 0.012,
       spec.isFront ? spec.motorPos.z - 0.022 : spec.motorPos.z + 0.022
     );
     root.add(led);

@@ -43,6 +43,9 @@ export function createDroneContactShadow(disposables: DisposableEntry[]): THREE.
     map: shadowTex,
     transparent: true,
     depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4,
     opacity: 0.78,
   });
   disposables.push(shadowGeo, shadowMat);
@@ -317,19 +320,19 @@ function createDefaultDroneMesh(maxAnisotropy: number, graphicsMode: GraphicsMod
   fpvMount.position.set(0, 0.01, -0.34);
   root.add(fpvMount);
 
-  // 4. Landing Skids (left & right rails + angled carbon struts)
+  // 4. Landing Skids (left & right rails + angled carbon struts reaching y = -0.216)
   const railGeo = trackGeo(new THREE.CylinderGeometry(0.012, 0.012, 0.44, 12));
-  const strutGeo = trackGeo(new THREE.CylinderGeometry(0.01, 0.011, 0.21, 10));
+  const strutGeo = trackGeo(new THREE.CylinderGeometry(0.01, 0.011, 0.215, 10));
   for (const sx of [-0.17, 0.17]) {
     const rail = new THREE.Mesh(railGeo, rubberMat);
     rail.rotation.x = Math.PI / 2;
-    rail.position.set(sx, -0.2, 0);
+    rail.position.set(sx, -0.204, 0);
     rail.castShadow = true;
     root.add(rail);
 
     for (const sz of [-0.14, 0.14]) {
       const strut = new THREE.Mesh(strutGeo, carbonMat);
-      strut.position.set(sx * 0.85, -0.1, sz);
+      strut.position.set(sx * 0.85, -0.102, sz);
       strut.rotation.z = sx > 0 ? 0.22 : -0.22;
       root.add(strut);
     }

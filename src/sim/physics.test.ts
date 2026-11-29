@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  DRONE_SKID_HEIGHT,
+  ELEVATED_PAD,
+  MAIN_HELIPAD,
+  RUNWAY_STRIP,
   WIND_TURBINES,
   WORLD_RADIUS,
   computeBodyUpVector,
@@ -929,5 +933,33 @@ test('V2.3 changelog documents controller navigation and haptics without mention
   assert.ok(fullText.includes('Vibração') || fullText.includes('vibração'));
   assert.equal(fullText.includes('Clássica'), false);
   assert.equal(fullText.includes('Realista (Nova)'), false);
+});
+
+test('surfaceHeightAt seats drone skids cleanly above main helipad, asphalt runway, and elevated pad without sinking', () => {
+  const initial = createInitialDroneState();
+  assert.equal(initial.position.y, MAIN_HELIPAD.topY + DRONE_SKID_HEIGHT);
+  assert.ok(DRONE_SKID_HEIGHT >= 0.22);
+
+  // Asphalt runway in front of helipad keeps surfaceHeightAt at top of asphalt slab (0.12m)
+  const runwayY = surfaceHeightAt(0, -20, 1);
+  assert.equal(runwayY, RUNWAY_STRIP.topY);
+
+  // Landing on the runway settles drone center cleanly at runway top + DRONE_SKID_HEIGHT
+  let runwayLanding = createInitialDroneState(true);
+  runwayLanding.onGround = false;
+  runwayLanding.position = { x: 0, y: 0.9, z: -20 };
+  runwayLanding.velocity = { x: 0, y: -1.5, z: 0 };
+  for (let i = 0; i < 90; i++) {
+    runwayLanding = stepDronePhysics(runwayLanding, { throttle: -0.6, yaw: 0, pitch: 0, roll: 0 }, normalConfig, 1 / 60);
+  }
+  assert.equal(runwayLanding.onGround, true);
+  assert.equal(runwayLanding.crashed, false);
+  assert.ok(
+    Math.abs(runwayLanding.position.y - (RUNWAY_STRIP.topY + DRONE_SKID_HEIGHT)) < 1e-4,
+    `Expected runway landing Y=${RUNWAY_STRIP.topY + DRONE_SKID_HEIGHT}, got ${runwayLanding.position.y}`
+  );
+
+  // Elevated pad surface clearance
+  assert.equal(surfaceHeightAt(ELEVATED_PAD.x, ELEVATED_PAD.z, ELEVATED_PAD.topY + 0.5), ELEVATED_PAD.topY);
 });
 

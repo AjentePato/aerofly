@@ -40,6 +40,14 @@ export const MAIN_HELIPAD: LandingPlatform = {
   radius: 4.5,
 };
 
+export const RUNWAY_STRIP = {
+  minX: -2.8,
+  maxX: 2.8,
+  minZ: -43.0,
+  maxZ: -4.5,
+  topY: 0.12,
+} as const;
+
 export const RADIO_TOWER = {
   x: -28,
   z: -62,
@@ -157,6 +165,14 @@ export function surfaceHeightAt(x: number, z: number, currentY?: number): number
   const mainDist = Math.hypot(x - MAIN_HELIPAD.x, z - MAIN_HELIPAD.z);
   if (mainDist <= MAIN_HELIPAD.radius) {
     h = Math.max(h, MAIN_HELIPAD.topY);
+  }
+  if (
+    x >= RUNWAY_STRIP.minX &&
+    x <= RUNWAY_STRIP.maxX &&
+    z >= RUNWAY_STRIP.minZ &&
+    z <= RUNWAY_STRIP.maxZ
+  ) {
+    h = Math.max(h, RUNWAY_STRIP.topY);
   }
   const elevDist = Math.hypot(x - ELEVATED_PAD.x, z - ELEVATED_PAD.z);
   if (elevDist <= ELEVATED_PAD.radius && (currentY === undefined || currentY >= ELEVATED_PAD.topY - 0.5)) {

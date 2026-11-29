@@ -211,7 +211,7 @@ export function buildLowPolyHelipadMarkings(
   const ringGeo = track(new THREE.RingGeometry(radius * 0.68, radius * 0.8, 24));
   ringGeo.rotateX(-Math.PI / 2);
   const ring = new THREE.Mesh(ringGeo, ringMat);
-  ring.position.set(x, topY + 0.012, z);
+  ring.position.set(x, topY + 0.0015, z);
   parent.add(ring);
 
   const legLen = radius * 0.72;
@@ -220,12 +220,12 @@ export function buildLowPolyHelipadMarkings(
   legGeo.rotateX(-Math.PI / 2);
   for (const sx of [-1, 1]) {
     const leg = new THREE.Mesh(legGeo, hMat);
-    leg.position.set(x + sx * radius * 0.22, topY + 0.014, z);
+    leg.position.set(x + sx * radius * 0.22, topY + 0.002, z);
     parent.add(leg);
   }
   const crossGeo = track(new THREE.PlaneGeometry(radius * 0.44, legW));
   crossGeo.rotateX(-Math.PI / 2);
   const cross = new THREE.Mesh(crossGeo, hMat);
-  cross.position.set(x, topY + 0.014, z);
+  cross.position.set(x, topY + 0.002, z);
   parent.add(cross);
 }

@@ -596,9 +596,9 @@ export function createLito1DroneMesh(
     bell.castShadow = true;
     root.add(bell);
 
-    // Proportional vertical L-shaped front landing legs matching DJI Lito 1 photos (y = -0.062 down to -0.22)
+    // Proportional vertical L-shaped front landing legs matching DJI Lito 1 photos (bottom flush at -0.216)
     if (spec.isFront) {
-      const legHeight = spec.motorPos.y - -0.214;
+      const legHeight = spec.motorPos.y - -0.2105;
       const legGeo = trackGeo(new THREE.BoxGeometry(0.024, legHeight, 0.03));
       const leg = new THREE.Mesh(legGeo, shellMat);
       leg.position.set(spec.motorPos.x, spec.motorPos.y - legHeight * 0.5 - 0.004, spec.motorPos.z);
@@ -609,7 +609,7 @@ export function createLito1DroneMesh(
         trackGeo(new THREE.BoxGeometry(0.026, 0.011, 0.034)),
         rubberMat
       );
-      foot.position.set(spec.motorPos.x, -0.214, spec.motorPos.z);
+      foot.position.set(spec.motorPos.x, -0.2105, spec.motorPos.z);
       root.add(foot);
     }
 

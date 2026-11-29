@@ -5,6 +5,7 @@ import {
   LAKE_AREA,
   MAIN_HELIPAD,
   RADIO_TOWER,
+  RUNWAY_STRIP,
   WIND_TURBINES,
   getWorldRocks,
   getWorldTrees,
@@ -585,13 +586,16 @@ export function buildTrainingWorld(
     worldRoot.add(bulb);
   }
 
-  // Asphalt Runway Approach Strip heading north (-Z)
+  // Asphalt Runway Approach Strip heading north (-Z) matching RUNWAY_STRIP bounds
   const asphaltMat = lowPoly
     ? lowPoly.asphaltMat
     : track(makePbrMaterial(textures!.asphalt, { roughness: 0.95, metalness: 0.04, normalScale: 1.2 }));
-  const stripGeo = track(new THREE.BoxGeometry(5.6, 0.28, 38.5));
+  const runwayW = RUNWAY_STRIP.maxX - RUNWAY_STRIP.minX;
+  const runwayL = RUNWAY_STRIP.maxZ - RUNWAY_STRIP.minZ;
+  const runwayCenterZ = (RUNWAY_STRIP.minZ + RUNWAY_STRIP.maxZ) * 0.5;
+  const stripGeo = track(new THREE.BoxGeometry(runwayW, 0.28, runwayL));
   const stripMesh = new THREE.Mesh(stripGeo, asphaltMat);
-  stripMesh.position.set(0, -0.02, -23.75);
+  stripMesh.position.set(0, RUNWAY_STRIP.topY - 0.14, runwayCenterZ);
   stripMesh.receiveShadow = true;
   worldRoot.add(stripMesh);
 
@@ -606,11 +610,12 @@ export function buildTrainingWorld(
       polygonOffsetUnits: -2,
     })
   );
+  const paintY = RUNWAY_STRIP.topY + 0.0015;
   const dashGeo = track(new THREE.PlaneGeometry(0.32, 2.2));
   dashGeo.rotateX(-Math.PI / 2);
   for (let i = 0; i < 8; i++) {
     const dash = new THREE.Mesh(dashGeo, paintWhiteMat);
-    dash.position.set(0, 0.125, -8.5 - i * 4.1);
+    dash.position.set(0, paintY, -8.5 - i * 4.1);
     dash.receiveShadow = true;
     worldRoot.add(dash);
   }
@@ -621,7 +626,7 @@ export function buildTrainingWorld(
   for (const rz of [-6.0, -41.4]) {
     for (const rx of [-1.95, -1.25, -0.55, 0.55, 1.25, 1.95]) {
       const key = new THREE.Mesh(pianoKeyGeo, paintWhiteMat);
-      key.position.set(rx, 0.125, rz);
+      key.position.set(rx, paintY, rz);
       worldRoot.add(key);
     }
   }
@@ -629,7 +634,7 @@ export function buildTrainingWorld(
   edgeLineGeo.rotateX(-Math.PI / 2);
   for (const side of [-2.45, 2.45]) {
     const edgeLine = new THREE.Mesh(edgeLineGeo, paintWhiteMat);
-    edgeLine.position.set(side, 0.124, -23.75);
+    edgeLine.position.set(side, paintY, runwayCenterZ);
     worldRoot.add(edgeLine);
   }
 
